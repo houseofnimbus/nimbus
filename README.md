@@ -1,6 +1,6 @@
 # Nimbus
 
-A Cowork plugin that turns your Claude session history into a dashboard, classifies you as a D&D-style character based on how you actually use AI, and gives you a share card to brag about it.
+A Cowork plugin that turns your Claude session history into a dashboard, classifies you as a character based on how you actually use AI, and gives you a share card to brag about it.
 
 <p align="center">
   <img src="docs/hero-arcane-augur.png" width="240" alt="The Arcane Augur — sample card" />
