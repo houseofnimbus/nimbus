@@ -1,0 +1,17 @@
+{
+  "name": "nimbus",
+  "version": "0.4.0",
+  "description": "Nimbus floats over your Cowork chats and tells you where your AI time goes. Local MCP server reads your session history, generates an interactive dashboard with workstreams, recommended actions, and a D&D-style class card. Acts on findings via Cowork's scheduled-tasks MCP.",
+  "author": { "name": "Nimbus contributors" },
+  "license": "MIT",
+  "keywords": [
+    "cowork",
+    "claude",
+    "usage",
+    "analytics",
+    "tokens",
+    "hygiene",
+    "scheduled-tasks",
+    "mcp"
+  ]
+}

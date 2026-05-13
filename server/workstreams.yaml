@@ -1,0 +1,118 @@
+# Workstream classification rules.
+#
+# Each session is matched against these rules in order. The first rule whose
+# keywords appear (case-insensitive substring match) in the session's title
+# wins. Sessions that match no rule fall into "Ad-hoc / Other".
+#
+# Edit freely. Add rules for your own recurring work. Order matters: put more
+# specific rules above more general ones.
+
+workstreams:
+  - label: "Content production"
+    keywords:
+      - "draft"
+      - "write a"
+      - "rewrite"
+      - "blog"
+      - "article"
+      - "caption"
+      - "post for"
+      - "newsletter"
+      - "copy"
+
+  - label: "Communications & outreach"
+    keywords:
+      - "outreach"
+      - "email"
+      - "linkedin"
+      - "twitter"
+      - "dm"
+      - "reply"
+      - "respond to"
+
+  - label: "Social media"
+    keywords:
+      - "instagram"
+      - "facebook"
+      - "social media"
+      - "plan-week"
+      - "wrap-week"
+      - "carousel"
+      - "reel"
+      - "story"
+
+  - label: "Marketing campaigns"
+    keywords:
+      - "campaign"
+      - "push notification"
+      - "clevertap"
+      - "ads manager"
+      - "ad account"
+      - "meta ads"
+      - "google ads"
+
+  - label: "Analytics & reporting"
+    keywords:
+      - "report"
+      - "analytics"
+      - "metrics"
+      - "dashboard"
+      - "snapshot"
+      - "performance"
+      - "wrap"
+
+  - label: "Planning & strategy"
+    keywords:
+      - "plan"
+      - "strategy"
+      - "kickoff"
+      - "roadmap"
+      - "sprint"
+      - "okrs"
+      - "review"
+
+  - label: "Research & investigation"
+    keywords:
+      - "research"
+      - "investigate"
+      - "look at"
+      - "look into"
+      - "compare"
+      - "evaluate"
+
+  - label: "Tooling & automation"
+    keywords:
+      - "plugin"
+      - "skill"
+      - "automation"
+      - "script"
+      - "workflow"
+      - "scheduled task"
+
+  - label: "Code & development"
+    keywords:
+      - "fix"
+      - "bug"
+      - "debug"
+      - "deploy"
+      - "build"
+      - "refactor"
+      - "implement"
+
+  - label: "Documentation & knowledge"
+    keywords:
+      - "document"
+      - "readme"
+      - "spec"
+      - "wiki"
+      - "knowledge base"
+      - "guide"
+
+  - label: "Hiring & interviews"
+    keywords:
+      - "interview"
+      - "candidate"
+      - "hire"
+      - "hiring"
+      - "recruit"
+      - "job description"

@@ -1,0 +1,5 @@
+# Nimbus runtime dependencies.
+# Install with: pip install -r requirements.txt
+
+mcp>=1.0
+resvg-py>=0.3
