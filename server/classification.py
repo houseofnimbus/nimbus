@@ -11,8 +11,35 @@ All 132 ordered archetype pairs have a bespoke fusion class. No template fallbac
 
 from __future__ import annotations
 
+import getpass
+import os
+import re
 from collections import Counter
 from typing import Dict, List, Tuple
+
+
+def _detect_user_name() -> str:
+    """Best-effort guess at the user's first name from the OS account.
+
+    Strips trailing digits, splits on dots/underscores/hyphens, returns the first
+    word title-cased. Returns "" if nothing usable is found, so callers can fall
+    back to a generic default.
+    """
+    raw = ""
+    try:
+        raw = getpass.getuser() or ""
+    except Exception:
+        raw = ""
+    if not raw:
+        raw = os.environ.get("USERNAME", "") or os.environ.get("USER", "")
+    if not raw:
+        return ""
+    cleaned = re.sub(r"\d+$", "", raw)
+    parts = [p for p in re.split(r"[._\-\s]+", cleaned) if p]
+    if not parts:
+        return ""
+    return parts[0].title()
+
 
 # ---------------------------------------------------------------------------
 # Archetype definitions
@@ -609,7 +636,7 @@ def render_share_card_svg(classy, name_label=""):
     level = (classy.get("level", "Nimbus Curious") or "").upper().replace("NIMBUS ", "")
     trait = classy.get("class_trait", "")
     secondary = classy.get("secondary", "")
-    name_label = (name_label or "Adventurer")
+    name_label = (name_label or _detect_user_name() or "Adventurer")
 
     # Vertical layout, anchored from the bearer line. Gives clean 10px gap from bearer to title.
     bearer_y = 785

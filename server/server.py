@@ -61,11 +61,12 @@ def refresh_dashboard() -> str:
         return f"ERROR: No sessions parsed at {root}. The folder is empty or unreadable."
 
     rules = analyzer.load_workstreams(_rules_path())
+    display_name = analyzer.load_display_name(_rules_path())
     agg = analyzer.aggregate(sessions)
     dupes = analyzer.cluster_duplicates(sessions)
     streams = analyzer.build_workstreams(sessions, rules)
     cleanups = analyzer.find_cleanups(sessions)
-    html = analyzer.build_html(sessions, agg, dupes, streams, cleanups)
+    html = analyzer.build_html(sessions, agg, dupes, streams, cleanups, display_name=display_name)
     return html
 
 
@@ -156,32 +157,33 @@ def audit_scheduled_task(task_name: str) -> str:
 
 
 @mcp.tool()
-def save_share_card_png(name_label: str = "Adventurer", output_path: str = "") -> str:
-    """Render the user's current Nimbus class card as a 1080x1350 PNG and save to disk. 
+def save_share_card_png(name_label: str = "", output_path: str = "") -> str:
+    """Render the user's current Nimbus class card as a 1080x1350 PNG and save to disk.
     Uses resvg-py (pure-Python, cross-platform, ships pre-built wheels for Windows/macOS/Linux on PyPI).
-    
-    Use when the user clicks the Download PNG button in the share modal, or asks 
+
+    Use when the user clicks the Download PNG button in the share modal, or asks
     'save my Nimbus card as PNG', or sends a 'Coach action: save card as PNG' prompt.
-    
-    name_label: the name to print on the card (defaults to 'Adventurer').
+
+    name_label: the name to print on the card. If empty, Nimbus auto-detects from the OS account
+        (e.g. 'Adwait' from a Windows user named 'Adwait Nautiyal') and falls back to 'Adventurer'.
     output_path: optional absolute path. If empty, saves to the user's Documents or home folder as nimbus-card.png."""
     try:
         import resvg_py
     except ImportError:
         return ("ERROR: resvg-py is not installed. Install it with: pip install resvg-py\n"
                 "It ships pre-built wheels for Windows, macOS, and Linux — no system dependencies needed.")
-    
+
     try:
         root, sessions = _load_sessions()
     except FileNotFoundError as e:
         return f"ERROR: {e}"
     if not sessions:
         return f"ERROR: No sessions found at {root}."
-    
+
     rules = analyzer.load_workstreams(_rules_path())
     agg = analyzer.aggregate(sessions)
     streams = analyzer.build_workstreams(sessions, rules)
-    
+
     profile = {
         "total_sessions": agg["session_count"],
         "total_tokens": agg["total_tokens_est"],
@@ -195,8 +197,9 @@ def save_share_card_png(name_label: str = "Adventurer", output_path: str = "") -
         "session_titles": [s.get("title") or s["id"] for s in sessions],
     }
     classy = classification.classify(profile)
-    svg = classification.render_share_card_svg(classy, name_label=name_label)
-    
+    effective_name = name_label or analyzer.load_display_name(_rules_path())
+    svg = classification.render_share_card_svg(classy, name_label=effective_name)
+
     if not output_path:
         candidates = [
             Path.home() / "Documents" / "nimbus-card.png",
@@ -210,7 +213,7 @@ def save_share_card_png(name_label: str = "Adventurer", output_path: str = "") -
                 break
             except OSError:
                 continue
-    
+
     try:
         png_bytes = resvg_py.svg_to_bytes(svg_string=svg)
         with open(output_path, "wb") as f:

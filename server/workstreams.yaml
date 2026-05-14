@@ -1,3 +1,14 @@
+# Nimbus configuration.
+#
+# display_name (optional)
+#   The name printed on your share card ("___ bears the title of...").
+#   If left blank or omitted, Nimbus auto-detects from your OS account
+#   (e.g. "Adwait Nautiyal" -> "Adwait") and falls back to "Adventurer".
+#   Set it explicitly if auto-detect picks the wrong thing, or if you want
+#   to use a nickname.
+
+display_name: ""
+
 # Workstream classification rules.
 #
 # Each session is matched against these rules in order. The first rule whose
@@ -94,25 +105,4 @@ workstreams:
       - "fix"
       - "bug"
       - "debug"
-      - "deploy"
-      - "build"
-      - "refactor"
-      - "implement"
-
-  - label: "Documentation & knowledge"
-    keywords:
-      - "document"
-      - "readme"
-      - "spec"
-      - "wiki"
-      - "knowledge base"
-      - "guide"
-
-  - label: "Hiring & interviews"
-    keywords:
-      - "interview"
-      - "candidate"
-      - "hire"
-      - "hiring"
-      - "recruit"
-      - "job description"
+      - "depl

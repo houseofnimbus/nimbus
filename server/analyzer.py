@@ -127,6 +127,26 @@ def load_workstreams(yaml_path: Path):
     return streams
 
 
+def load_display_name(yaml_path: Path) -> str:
+    """Read the optional top-level `display_name:` value from workstreams.yaml.
+
+    Returns "" if the key is missing, blank, or the file doesn't exist. Stops
+    scanning when it hits the `workstreams:` section so it never reads a label.
+    """
+    if not yaml_path.exists():
+        return ""
+    for raw in yaml_path.read_text(encoding="utf-8", errors="replace").splitlines():
+        stripped = raw.strip()
+        if stripped == "workstreams:":
+            break
+        if not stripped or stripped.startswith("#"):
+            continue
+        if stripped.startswith("display_name:"):
+            val = stripped[len("display_name:"):].strip().strip('"').strip("'")
+            return val
+    return ""
+
+
 def categorize(title: str, rules):
     t = (title or "").lower()
     for rule in rules:
@@ -898,7 +918,7 @@ def dow_chart_data(agg):
     return dow, [agg["sessions_per_dow"].get(d, 0) for d in dow]
 
 
-def build_html(sessions, agg, dupes, streams, cleanups):
+def build_html(sessions, agg, dupes, streams, cleanups, display_name: str = ""):
     sessions_sorted = sorted(sessions, key=lambda s: s["modified"] or 0, reverse=True)
     daily_labels, daily_data = daily_chart_data(agg)
     dow_labels, dow_data = dow_chart_data(agg)
@@ -955,8 +975,23 @@ def build_html(sessions, agg, dupes, streams, cleanups):
     parts.append('</div>')
     parts.append('</div>')
 
-    share_svg = classification.render_share_card_svg(classy)
+    # Effective name for the share card. Lookup order: yaml override → OS detect → "Adventurer".
+    effective_name = display_name or classification._detect_user_name()
+    share_svg = classification.render_share_card_svg(classy, name_label=effective_name)
     parts.append('<div id="coach-share-card-svg" style="display:none">' + share_svg + '</div>')
+
+    # Surface a one-liner if we fell all the way through to the generic default,
+    # so the user knows where to set their name.
+    if not effective_name:
+        parts.append(
+            '<div class="banner warn" style="margin:12px 0;padding:10px 14px;'
+            'background:#fff8e1;border:1px solid #ffe082;border-radius:6px;'
+            'font-size:13px;color:#6d4c00">'
+            'Nimbus could not detect your name, so your card says "Adventurer". '
+            'Set <code>display_name: "Your Name"</code> at the top of '
+            '<code>server/workstreams.yaml</code> to fix it.'
+            '</div>'
+        )
 
     # Top action bar
     parts.append('<div class="section-actions">')
@@ -1306,49 +1341,4 @@ def main():
         sys.exit(1)
 
     script_dir = Path(__file__).resolve().parent
-    workstreams_path = args.workstreams or (script_dir / "workstreams.yaml")
-    rules = load_workstreams(workstreams_path)
-    if not rules and args.verbose:
-        print(f"[!] No workstream rules loaded from {workstreams_path}; everything will fall into 'Ad-hoc / Other'.")
-
-    output = args.output or (script_dir / "coach.html")
-
-    print(f"[*] Scanning {root}")
-    dirs = list(find_session_dirs(root))
-    print(f"[*] Found {len(dirs)} session directories.")
-    if args.limit:
-        dirs = dirs[: args.limit]
-    cutoff = datetime.now().timestamp() - (args.since * 86400) if args.since else None
-
-    sessions = []
-    for i, sd in enumerate(dirs, 1):
-        try:
-            rec = analyse_session(sd)
-        except Exception as e:
-            if args.verbose:
-                print(f"    skipped {sd.name}: {e}")
-            continue
-        if cutoff and (rec["modified"] or 0) < cutoff:
-            continue
-        sessions.append(rec)
-        if args.verbose and i % 20 == 0:
-            print(f"    analysed {i}/{len(dirs)}")
-
-    if not sessions:
-        print("[!] No sessions to analyse.", file=sys.stderr)
-        sys.exit(2)
-
-    print(f"[*] Aggregating {len(sessions)} sessions.")
-    agg = aggregate(sessions)
-    dupes = cluster_duplicates(sessions)
-    streams = build_workstreams(sessions, rules)
-    cleanups = find_cleanups(sessions)
-    html = build_html(sessions, agg, dupes, streams, cleanups)
-
-    output.write_text(html, encoding="utf-8")
-    size_kb = output.stat().st_size / 1024
-    print(f"[OK] Wrote {output} ({size_kb:.1f} KB).")
-
-
-if __name__ == "__main__":
-    main()
+  

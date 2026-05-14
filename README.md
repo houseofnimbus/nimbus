@@ -1,6 +1,6 @@
 # Nimbus
 
-A Cowork plugin that turns your Claude session history into a dashboard, classifies you as a character based on how you actually use AI, and gives you a share card to brag about it.
+A Cowork plugin that turns your Claude session history into a dashboard, classifies you as a D&D-style character based on how you actually use AI, and gives you a share card to brag about it.
 
 <p align="center">
   <img src="docs/hero-arcane-augur.png" width="240" alt="The Arcane Augur — sample card" />
@@ -58,7 +58,17 @@ No telemetry. No network calls outside Cowork's own MCP protocol. The MCP server
 
 ## Configuration
 
-Workstream categories live in `server/workstreams.yaml`. The defaults are intentionally generic (content production, communications, social media, marketing campaigns, analytics, planning, research, tooling, code, documentation, hiring). Edit the file to add buckets relevant to your work — first matching rule wins.
+Everything lives in `server/workstreams.yaml`.
+
+**Your name on the share card.** Nimbus auto-detects from your OS account (e.g. a Windows user named "Adwait Nautiyal" becomes "Adwait" on the card). If auto-detect picks something junky, or you want to use a nickname, set it explicitly at the top of the yaml:
+
+```yaml
+display_name: "Adwait"
+```
+
+Leave it blank to fall through to auto-detect. If both fail, the card reads "Adventurer" and the dashboard tells you where to set it.
+
+**Workstream categories.** The defaults are intentionally generic (content production, communications, social media, marketing campaigns, analytics, planning, research, tooling, code, documentation, hiring). Edit the file to add buckets relevant to your work — first matching rule wins.
 
 ```yaml
 workstreams:
@@ -76,8 +86,4 @@ Re-run `/nimbus_fly` to apply.
 | Oracle        | Cleric (Knowledge)  | Read-heavy, WebSearch, research workflows              |
 | Maker         | Artificer           | Output files (docx, pptx, code), shipping              |
 | Strategist    | Paladin             | Planning skills, audits, weekly/monthly retros         |
-| Steward       | Cleric (Life)       | Drafting on behalf of others, comms, replies           |
-| Cartographer  | Ranger              | High diversity across MCPs, skills, and tools          |
-| Fixer         | Fighter             | Edit, bash, debug-and-ship loop                        |
-| Connector     | Bard                | Network-building work, LinkedIn, engagement            |
-| Wildcard      | Sorcerer            | High variance — one or two outsized 
+| Steward      
